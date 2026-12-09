@@ -216,6 +216,11 @@ td.mine, th.mine { background: var(--card-red-soft); }
 }
 .opts button.correct { background: var(--ok-soft); border-color: var(--ok); }
 .opts button.correct .bubble { background: var(--ok); border-color: var(--ok); color: var(--sheet); }
+.answers-on .opts button.is-ans { background: var(--ok-soft); border-color: var(--ok); }
+.answers-on .opts button.is-ans .bubble { background: var(--ok); border-color: var(--ok); color: var(--sheet); }
+.show-all { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 14px; padding: 8px 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); cursor: pointer; font-weight: 600; user-select: none; }
+.show-all input { width: 18px; height: 18px; margin: 0; accent-color: var(--ok); cursor: pointer; }
+.answers-on .show-all { border-color: var(--ok); background: var(--ok-soft); }
 .opts button.wrong { background: var(--card-red-soft); border-color: var(--card-red); }
 .opts button.wrong .bubble { background: var(--card-red); color: var(--sheet); }
 .opts button.picked-multi { border-color: var(--blue); background: var(--blue-soft); }

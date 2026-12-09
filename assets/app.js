@@ -122,6 +122,7 @@
       var letter = b.dataset.opt || String.fromCharCode(65 + i);
       b.dataset.opt = letter;
       b.type = "button";
+      if (ans.indexOf(letter) >= 0) b.classList.add("is-ans");
       b.innerHTML = '<span class="bubble" aria-hidden="true">' + letter + "</span><span>" + b.innerHTML + "</span>";
     });
     function reveal() {
@@ -152,6 +153,27 @@
       q.querySelector(".opts").after(chk);
       chk.addEventListener("click", function () { reveal(); chk.remove(); });
     }
+  });
+
+  /* ---------- 每個分頁：一鍵顯示所有答案 ---------- */
+  document.querySelectorAll(".panel").forEach(function (panel) {
+    var dets = Array.prototype.slice.call(panel.querySelectorAll("details"));
+    if (!dets.length) return;
+    var hasOpts = !!panel.querySelector(".q[data-answer] .opts");
+    var bar = document.createElement("label");
+    bar.className = "show-all";
+    bar.innerHTML = '<input type="checkbox"> <span>顯示所有答案' + (hasOpts ? "（標出正確選項並打開解析）" : "與解析") + "</span>";
+    var box = bar.querySelector("input");
+    var h2 = panel.querySelector(":scope > h2");
+    if (h2) h2.after(bar); else panel.prepend(bar);
+    box.addEventListener("change", function () {
+      panel.classList.toggle("answers-on", box.checked);
+      dets.forEach(function (d) {
+        var q = d.closest(".q");
+        if (box.checked) d.open = true;
+        else if (!(q && q.dataset.result)) d.open = false; // 自己作答過的題目保持打開
+      });
+    });
   });
 
   /* ---------- mock exam: live score + timer ---------- */
