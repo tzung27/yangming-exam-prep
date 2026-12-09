@@ -431,7 +431,7 @@ td.mine, th.mine { background: var(--card-red-soft); }
 .exam-switch a + a { border-left: 1.5px solid var(--ink); }
 .exam-switch a[aria-current="true"] { background: var(--ink); color: var(--sheet); }
 .exam-switch a:not([aria-current="true"]):hover { background: var(--paper); }
-:root[data-exam="2"] .brand .seat { border-style: double; border-width: 3px; }
+:root[data-exam="2"] .brand .seat, :root[data-exam="3"] .brand .seat { border-style: double; border-width: 3px; }
 .pending { color: var(--warn); font-weight: 700; }
 
 /* 日本交流頁：輸入欄、Wh 計算、地圖、日期卡 */
@@ -492,3 +492,7 @@ td.mine, th.mine { background: var(--card-red-soft); }
 @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } .to-top:hover { transform: none; } }
 @media print { .to-top { display: none; } }
 .to-top[hidden] { display: none; }
+
+/* 步驟清單：改成一般區塊＋絕對定位的編號，避免步驟內有多個行內元素時被 grid 拆成好幾欄 */
+.steps li { display: block; position: relative; padding-left: 34px; min-height: 26px; }
+.steps li::before { position: absolute; left: 0; top: 0; }

@@ -1,41 +1,25 @@
 /* 共用腳本：導覽列、分頁籤、互動考古題、倒數、檢核清單 */
 (function () {
-  /* 兩次段考各一套頁面：第一次段考用原檔名（math.html），第二次段考加 -2（math-2.html）。
-     首頁例外：index.html 是第二次段考首頁，index-1.html 是第一次段考首頁。 */
-  var NAV1 = [
-    ["index-1.html", "首頁"],
-    ["exam.html", "考試日期與規範"],
-    ["books.html", "教科書與範圍"],
-    "|",
-    ["math.html", "數學"],
-    ["chinese.html", "國文"],
-    ["geography.html", "地理"],
-    ["physics.html", "物理"],
-    ["english.html", "英文"],
-    ["history.html", "歷史"],
-    ["biology.html", "生物"],
-    "|",
-    ["japan.html", "日本交流"]
-  ];
-  var NAV2 = [
-    ["index.html", "首頁"],
-    ["exam-2.html", "考試日期與規範"],
-    ["books-2.html", "教科書與範圍"],
-    "|",
-    ["math-2.html", "數學"],
-    ["chinese-2.html", "國文"],
-    ["writing-2.html", "作文"],
-    ["english-2.html", "英文"],
-    ["physics-2.html", "物理"],
-    ["biology-2.html", "生物"],
-    ["history-2.html", "歷史"],
-    ["geography-2.html", "地理"],
-    ["pe-2.html", "體育"],
-    "|",
-    ["japan.html", "日本交流"]
-  ];
-  var ONLY2 = { "writing-2.html": 1, "pe-2.html": 1 };  // 第一次段考沒有考的科目
-  var NEUTRAL = { "japan.html": 1 };                      // 不屬於任何一次段考的頁面
+  /* 三次段考各一套頁面：第一次段考用原檔名（math.html），第二次加 -2（math-2.html），第三次（期末考）加 -3（math-3.html）。
+     首頁：index-1.html 第一次、index-2.html 第二次、index.html 是目前這一次（第三次）。 */
+  var JP = ["japan.html", "日本交流"];
+  var EXAMS = {
+    1: { label: "第一次段考", home: "index-1.html", suffix: "", nav: [
+      ["index-1.html", "首頁"], ["exam.html", "考試日期與規範"], ["books.html", "教科書與範圍"], "|",
+      ["math.html", "數學"], ["chinese.html", "國文"], ["geography.html", "地理"], ["physics.html", "物理"],
+      ["english.html", "英文"], ["history.html", "歷史"], ["biology.html", "生物"], "|", JP] },
+    2: { label: "第二次段考", home: "index-2.html", suffix: "-2", nav: [
+      ["index-2.html", "首頁"], ["exam-2.html", "考試日期與規範"], ["books-2.html", "教科書與範圍"], "|",
+      ["math-2.html", "數學"], ["chinese-2.html", "國文"], ["writing-2.html", "作文"], ["english-2.html", "英文"],
+      ["physics-2.html", "物理"], ["biology-2.html", "生物"], ["history-2.html", "歷史"], ["geography-2.html", "地理"],
+      ["pe-2.html", "體育"], "|", JP] },
+    3: { label: "期末考", home: "index.html", suffix: "-3", nav: [
+      ["index.html", "首頁"], ["exam-3.html", "考試日期與規範"], ["books-3.html", "教科書與範圍"], "|",
+      ["math-3.html", "數學"], ["chinese-3.html", "國文"], ["english-3.html", "英文"], ["physics-3.html", "物理"],
+      ["biology-3.html", "生物"], ["history-3.html", "歷史"], ["geography-3.html", "地理"], ["health-3.html", "健護"], "|", JP] }
+  };
+  var CURRENT = 3;                          // 首頁與中立頁面（日本交流）屬於哪一次
+  var NEUTRAL = { "japan.html": 1 };
 
   function store(key, val) {
     try {
@@ -51,24 +35,35 @@
   var here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
   if (here.indexOf(".html") < 0) here = "index.html";
   var neutral = !!NEUTRAL[here];
-  var isExam2 = neutral || here === "index.html" || /-2\.html$/.test(here);
-  var other = isExam2
-    ? (here === "index.html" ? "index-1.html" : ONLY2[here] ? "index-1.html" : here.replace(/-2\.html$/, ".html"))
-    : (here === "index-1.html" ? "index.html" : here.replace(/\.html$/, "-2.html"));
+  var exam = CURRENT, m;
+  if (here === "index-1.html") exam = 1;
+  else if (here === "index-2.html") exam = 2;
+  else if (here === "index.html" || neutral) exam = CURRENT;
+  else if ((m = here.match(/-([23])\.html$/))) exam = +m[1];
+  else exam = 1;
+  var base = here.replace(/-[23]\.html$/, ".html");          // math-3.html → math.html
+  var isHome = /^index(-\d)?\.html$/.test(here);
   var hash = location.hash && /^#(chapters|notes|formula|past|mock|apply|tips)$/.test(location.hash) ? location.hash : "";
+  function inNav(n, f) { return EXAMS[n].nav.some(function (x) { return x !== "|" && x[0] === f; }); }
+  function counterpart(n) {                                   // 同一頁在第 n 次段考的檔名
+    if (neutral || isHome) return EXAMS[n].home;
+    var f = base.replace(/\.html$/, EXAMS[n].suffix + ".html");
+    return inNav(n, f) ? f : EXAMS[n].home;
+  }
 
   /* ---------- nav ---------- */
   var bar = document.getElementById("topbar");
   if (bar) {
-    var NAV = isExam2 ? NAV2 : NAV1;
-    var html = '<div class="topbar-inner"><a class="brand" href="' + href(isExam2 ? "index.html" : "index-1.html") + '">陽明高一段考衝刺 <span class="seat">107</span></a>' +
-      (neutral
-        ? '<div class="exam-switch" role="group" aria-label="切換段考"><a href="index-1.html">第一次段考</a><a href="' + href("index.html") + '">第二次段考</a></div>'
-        : '<div class="exam-switch" role="group" aria-label="切換段考">' +
-      '<a href="' + href(isExam2 ? other : here) + (isExam2 && !ONLY2[here] ? hash : "") + '"' + (isExam2 ? "" : ' aria-current="true"') + (isExam2 && ONLY2[here] ? ' title="第一次段考沒有考這一科"' : "") + '>第一次段考</a>' +
-      '<a href="' + href(isExam2 ? here : other) + (isExam2 ? "" : hash) + '"' + (isExam2 ? ' aria-current="true"' : "") + '>第二次段考</a></div>') +
-      '<nav class="nav" aria-label="主選單">';
-    NAV.forEach(function (n) {
+    var html = '<div class="topbar-inner"><a class="brand" href="' + href(EXAMS[exam].home) + '">陽明高一段考衝刺 <span class="seat">107</span></a>' +
+      '<div class="exam-switch" role="group" aria-label="切換段考">';
+    [1, 2, 3].forEach(function (n) {
+      var cur = !neutral && n === exam, f = cur ? here : counterpart(n);
+      var same = !neutral && !isHome && f !== EXAMS[n].home;  // 有同一科才帶分頁
+      html += '<a href="' + href(f) + (same && !cur ? hash : "") + '"' + (cur ? ' aria-current="true"' : "") +
+        (!neutral && !isHome && !same ? ' title="這次段考沒有考這一科，會回到該次首頁"' : "") + ">" + EXAMS[n].label + "</a>";
+    });
+    html += '</div><nav class="nav" aria-label="主選單">';
+    EXAMS[exam].nav.forEach(function (n) {
       if (n === "|") { html += '<span class="sep" aria-hidden="true"></span>'; return; }
       html += '<a href="' + href(n[0]) + '"' + (here === n[0] ? ' aria-current="page"' : "") + ">" + n[1] + "</a>";
     });
@@ -78,7 +73,7 @@
   }
 
   document.querySelectorAll('a[href="index.html"]').forEach(function (a) { a.setAttribute("href", HOME); });
-  document.documentElement.dataset.exam = isExam2 ? "2" : "1";
+  document.documentElement.dataset.exam = String(exam);
 
   /* ---------- tabs ---------- */
   var tabBar = document.querySelector(".tabs");
